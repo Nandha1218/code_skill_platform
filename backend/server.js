@@ -12,6 +12,7 @@ try {
 }
 
 const authRoutes = require('./routes/auth');
+const adminAuthRoutes = require('./routes/adminAuth');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -40,6 +41,7 @@ mongoose.connection.on('error', (err) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminAuthRoutes);
 
 // Serve the main login page
 app.get('/', (req, res) => {
@@ -56,9 +58,21 @@ app.get('/test_login.html', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'test_login.html'));
 });
 
+// Serve the admin login page
+app.get('/admin-login.html', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'admin-login.html'));
+});
+
+// Serve the admin dashboard
+app.get('/admin-dashboard.html', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'admin-dashboard.html'));
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
     console.log(`Access the application at: http://localhost:${PORT}`);
     console.log(`Test page available at: http://localhost:${PORT}/test_login.html`);
     console.log(`Dashboard available at: http://localhost:${PORT}/dashboard.html`);
+    console.log(`Admin login available at: http://localhost:${PORT}/admin-login.html`);
+    console.log(`Admin dashboard available at: http://localhost:${PORT}/admin-dashboard.html`);
 });

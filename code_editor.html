@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Challenge Platform</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- CodeMirror for the editor core -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/theme/dracula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/codemirror.min.js"></script>
+    <!-- CodeMirror addons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/mode/loadmode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/meta.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/edit/closetag.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/addon/edit/closebrackets.js"></script>
+    <!-- Custom Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #111827; }
+        .CodeMirror { height: 100%; font-size: 16px; line-height: 1.6; border-radius: 0.5rem; }
+        #challenge-container:fullscreen { background-color: #111827; padding: 1rem; overflow-y: auto; }
+        .question-panel::-webkit-scrollbar { width: 8px; }
+        .question-panel::-webkit-scrollbar-track { background: #1f2937; }
+        .question-panel::-webkit-scrollbar-thumb { background-color: #4f46e5; border-radius: 10px; border: 3px solid #1f2937; }
+        .result-panel::-webkit-scrollbar { width: 8px; }
+        .result-panel::-webkit-scrollbar-track { background: #1f2937; }
+        .result-panel::-webkit-scrollbar-thumb { background-color: #4f46e5; border-radius: 10px; border: 3px solid #1f2937; }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div id="challenge-container" class="min-h-screen flex flex-col p-4">
+        
+        <div class="flex-grow grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
+
+            <!-- Left Panel: Question -->
+            <div class="question-panel bg-gray-800 rounded-lg p-6 shadow-lg flex flex-col overflow-y-auto">
+                <h1 class="text-3xl font-bold text-indigo-400 mb-4">Two Sum Problem</h1>
+                <div class="text-gray-300 space-y-4">
+                    <p>Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.</p>
+                    <p>You may assume that each input would have <strong class="font-semibold text-indigo-300">exactly one solution</strong>, and you may not use the same element twice.</p>
+                    <h2 class="text-xl font-semibold text-indigo-400 pt-4">Example 1:</h2>
+                    <pre class="bg-gray-900 p-4 rounded-md text-sm whitespace-pre-wrap"><code>Input: nums = [2, 7, 11, 15], target = 9
+Output: [0, 1]
+Explanation: Because nums[0] + nums[1] == 9, we return [0, 1].</code></pre>
+                    <h2 class="text-xl font-semibold text-indigo-400 pt-4">Example 2:</h2>
+                    <pre class="bg-gray-900 p-4 rounded-md text-sm whitespace-pre-wrap"><code>Input: nums = [3, 2, 4], target = 6
+Output: [1, 2]</code></pre>
+                </div>
+            </div>
+
+            <!-- Right Panel: Editor and Results -->
+            <div class="flex flex-col h-full space-y-4">
+                <!-- Editor Controls -->
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <select id="language-select" class="bg-gray-700 text-white border border-gray-600 rounded-md py-2 px-4 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition-all duration-300">
+                                <option value="javascript">JavaScript</option>
+                                <option value="text/x-java">Java</option>
+                                <option value="python">Python</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400"><svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg></div>
+                        </div>
+                        <div id="timer-display" class="text-lg font-semibold text-indigo-400">00:00</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="run-code-button" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-green-500/50">Run Code</button>
+                        <button id="start-challenge-button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-md transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-indigo-500/50">Start Challenge</button>
+                    </div>
+                </div>
+
+                <!-- CodeMirror Instance -->
+                <div class="flex-grow h-64 md:h-auto w-full relative">
+                    <textarea id="code-editor"></textarea>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="result-panel bg-gray-800 rounded-lg shadow-lg p-4 flex-grow h-64 md:h-auto overflow-y-auto">
+                    <div class="flex border-b border-gray-600 mb-4">
+                        <button id="tab-test-cases" class="py-2 px-4 text-indigo-300 border-b-2 border-indigo-400 font-semibold">Test Cases</button>
+                        <button id="tab-error" class="py-2 px-4 text-gray-400 font-semibold">Error</button>
+                    </div>
+                    <div id="test-cases-content">
+                        <p class="text-gray-400">Click "Run Code" to see the results.</p>
+                    </div>
+                    <div id="error-content" class="hidden">
+                        <p class="text-gray-400">No errors found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Messages & Modals -->
+        <div id="paste-message" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow-2xl z-50">Pasting is disabled!</div>
+        <div id="fullscreen-warning" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-yellow-500 text-black font-bold py-3 px-6 rounded-lg shadow-2xl z-50">Warning: Please re-enter fullscreen to continue.</div>
+        
+        <!-- Timer Selection Modal -->
+        <div id="timer-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+            <div class="bg-gray-800 rounded-lg shadow-2xl p-8 text-center">
+                <h2 class="text-2xl font-bold mb-6 text-white">Select Time Limit</h2>
+                <div class="flex gap-4">
+                    <button class="time-select-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-md transition-transform transform hover:scale-105" data-time="900">15 Mins</button>
+                    <button class="time-select-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-md transition-transform transform hover:scale-105" data-time="1800">30 Mins</button>
+                    <button class="time-select-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-md transition-transform transform hover:scale-105" data-time="2700">45 Mins</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Element Selection ---
+        const challengeContainer = document.getElementById('challenge-container');
+        const codeEditorElement = document.getElementById('code-editor');
+        const languageSelect = document.getElementById('language-select');
+        const startChallengeButton = document.getElementById('start-challenge-button');
+        const runCodeButton = document.getElementById('run-code-button');
+        const pasteMessage = document.getElementById('paste-message');
+        const fullscreenWarning = document.getElementById('fullscreen-warning');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerModal = document.getElementById('timer-modal');
+        const tabTestCases = document.getElementById('tab-test-cases');
+        const tabError = document.getElementById('tab-error');
+        const testCasesContent = document.getElementById('test-cases-content');
+        const errorContent = document.getElementById('error-content');
+
+        // --- State ---
+        let challengeStarted = false;
+        let timerInterval;
+
+        // --- CodeMirror Setup ---
+        CodeMirror.modeURL = "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.15/mode/%N/%N.min.js";
+        const editor = CodeMirror.fromTextArea(codeEditorElement, {
+            lineNumbers: true, theme: 'dracula', mode: 'javascript', autoCloseTags: true, autoCloseBrackets: true,
+        });
+
+        // --- Functions ---
+        const startTimer = (duration) => {
+            let timer = duration;
+            const updateDisplay = () => {
+                const minutes = Math.floor(timer / 60).toString().padStart(2, '0');
+                const seconds = (timer % 60).toString().padStart(2, '0');
+                timerDisplay.textContent = `${minutes}:${seconds}`;
+                if (--timer < 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "Time's Up!";
+                }
+            };
+            updateDisplay();
+            timerInterval = setInterval(updateDisplay, 1000);
+        };
+
+        const startChallenge = (timeInSeconds) => {
+            challengeStarted = true;
+            timerModal.classList.add('hidden');
+            fullscreenWarning.classList.add('hidden');
+            if (challengeContainer.requestFullscreen) challengeContainer.requestFullscreen();
+            else if (challengeContainer.webkitRequestFullscreen) challengeContainer.webkitRequestFullscreen();
+            startTimer(timeInSeconds);
+        };
+        
+        // --- Simulated Code Execution ---
+        const runCodeSimulation = () => {
+            const code = editor.getValue();
+            // Reset UI for the new run
+            testCasesContent.innerHTML = '<p class="text-yellow-400">Running test cases...</p>';
+            errorContent.innerHTML = ''; // Clear previous errors
+            switchTab('test-cases'); // Default to test cases tab
+
+            // Simulate a delay for execution
+            setTimeout(() => {
+                // Basic check for common errors or empty code
+                if (!code || code.trim().length < 20) {
+                    displayError("SyntaxError: Incomplete or empty function. Please write the full solution.");
+                    return; // Stop execution if there's an error
+                }
+                
+                // If we reach here, no syntax error was found, so update the error tab
+                errorContent.innerHTML = '<p class="text-gray-400">No errors found.</p>';
+
+                // Simulate test cases for "Two Sum"
+                let resultHTML = '';
+                let allPassed = true;
+
+                // Test Case 1
+                if (code.includes('Map') || (code.match(/for/g) || []).length >= 2) {
+                     resultHTML += '<div class="flex items-center gap-2 mb-2"><span class="text-green-400">&#10004;</span><p>Test Case 1: nums = [2,7,11,15], target = 9</p></div>';
+                } else {
+                     resultHTML += '<div class="flex items-center gap-2 mb-2"><span class="text-red-400">&#10008;</span><p>Test Case 1: Failed. Expected [0,1] but got undefined.</p></div>';
+                     allPassed = false;
+                }
+                
+                // Test Case 2
+                if (allPassed) {
+                    resultHTML += '<div class="flex items-center gap-2 mb-2"><span class="text-green-400">&#10004;</span><p>Test Case 2: nums = [3,2,4], target = 6</p></div>';
+                } else {
+                    resultHTML += '<div class="flex items-center gap-2 mb-2"><span class="text-red-400">&#10008;</span><p>Test Case 2: Skipped due to previous failure.</p></div>';
+                }
+
+                if(allPassed) {
+                    resultHTML = `<div class="text-green-400 font-bold text-lg">Congratulations! All test cases passed!</div>` + resultHTML;
+                }
+
+                testCasesContent.innerHTML = resultHTML;
+            }, 1000);
+        };
+
+        const displayError = (errorMessage) => {
+            errorContent.innerHTML = `<pre class="text-red-400 bg-gray-900 p-2 rounded">${errorMessage}</pre>`;
+            switchTab('error');
+        };
+
+        const switchTab = (tabName) => {
+            if (tabName === 'error') {
+                tabError.classList.add('text-indigo-300', 'border-indigo-400');
+                tabTestCases.classList.remove('text-indigo-300', 'border-indigo-400');
+                errorContent.classList.remove('hidden');
+                testCasesContent.classList.add('hidden');
+            } else { // 'test-cases'
+                tabTestCases.classList.add('text-indigo-300', 'border-indigo-400');
+                tabError.classList.remove('text-indigo-300', 'border-indigo-400');
+                testCasesContent.classList.remove('hidden');
+                errorContent.classList.add('hidden');
+            }
+        };
+
+        // --- Event Listeners ---
+        startChallengeButton.addEventListener('click', () => timerModal.classList.remove('hidden'));
+        document.querySelectorAll('.time-select-btn').forEach(button => {
+            button.addEventListener('click', () => startChallenge(parseInt(button.dataset.time)));
+        });
+        runCodeButton.addEventListener('click', runCodeSimulation);
+        tabTestCases.addEventListener('click', () => switchTab('test-cases'));
+        tabError.addEventListener('click', () => switchTab('error'));
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && challengeStarted) {
+                fullscreenWarning.classList.remove('hidden');
+                setTimeout(() => fullscreenWarning.classList.add('hidden'), 4000);
+            } else if (document.fullscreenElement && challengeStarted) {
+                fullscreenWarning.classList.add('hidden');
+            }
+        });
+
+        editor.on('paste', (instance, event) => {
+            event.preventDefault();
+            pasteMessage.classList.remove('hidden');
+            setTimeout(() => pasteMessage.classList.add('hidden'), 2000);
+        });
+
+        const initialCode = {
+            javascript: `var twoSum = function(nums, target) {\n    // Write your code here\n};`,
+            'text/x-java': `class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Write your code here\n    }\n}`,
+            python: `class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        # Write your code here\n        pass`
+        };
+        editor.setValue(initialCode.javascript);
+        
+        languageSelect.addEventListener('change', () => {
+            const selectedMode = languageSelect.value;
+            editor.setOption('mode', selectedMode === 'text/x-java' ? 'text/x-java' : CodeMirror.findModeByName(selectedMode)?.mode || selectedMode);
+            CodeMirror.autoLoadMode(editor, editor.getOption('mode'));
+            editor.setValue(initialCode[selectedMode] || `// Start coding...`);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Skill Code</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="hero-section fade-in">
+        <h1 class="hero-title">Admin <span class="highlight">Portal</span></h1>
+        <p class="hero-subtitle">Secure administrative access to Skill Code platform</p>
+        <div class="login-container scale-in">
+            <div class="admin-badge">ADMIN ACCESS</div>
+            <h2>Admin Login</h2>
+            <form id="adminLoginForm" class="admin-form">
+                <div class="form-group">
+                    <input type="text" id="adminUsername" class="form-input" placeholder="Admin Username" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="adminPassword" class="form-input" placeholder="Admin Password" required>
+                </div>
+                <button type="submit" class="btn btn-danger btn-lg">Login as Admin</button>
+            </form>
+            
+            <!-- Password Change Form (initially hidden) -->
+            <form id="passwordChangeForm" class="admin-form" style="display: none;">
+                <h3 style="margin-bottom: 1rem; color: var(--gray-700);">Change Default Password</h3>
+                <div class="form-group">
+                    <input type="password" id="newPassword" class="form-input" placeholder="New Password" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm New Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Change Password</button>
+            </form>
+            
+            <div class="back-to-login">
+                <a href="index.html">← Back to Student Login</a>
+            </div>
+            <div id="adminMessage" class="message"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const adminLoginForm = document.getElementById('adminLoginForm');
+            const passwordChangeForm = document.getElementById('passwordChangeForm');
+            const adminMessage = document.getElementById('adminMessage');
+
+            // Show message function
+            function showMessage(message, type = 'info') {
+                adminMessage.textContent = message;
+                adminMessage.className = `message ${type}`;
+                adminMessage.style.display = 'block';
+            }
+
+            // Admin Login
+            adminLoginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('adminUsername').value;
+                const password = document.getElementById('adminPassword').value;
+                
+                try {
+                    const response = await fetch('/api/admin/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ username, password })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        if (data.mustChangePassword) {
+                            showMessage('Please change your default password', 'warning');
+                            adminLoginForm.style.display = 'none';
+                            passwordChangeForm.style.display = 'block';
+                        } else {
+                            showMessage('Login successful! Redirecting...', 'success');
+                            setTimeout(() => {
+                                window.location.href = 'admin-dashboard.html';
+                            }, 1500);
+                        }
+                    } else {
+                        showMessage(data.message || 'Login failed', 'error');
+                    }
+                } catch (error) {
+                    showMessage('Network error. Please try again.', 'error');
+                }
+            });
+
+            // Password Change
+            passwordChangeForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (newPassword !== confirmPassword) {
+                    showMessage('Passwords do not match', 'error');
+                    return;
+                }
+                
+                if (newPassword.length < 6) {
+                    showMessage('Password must be at least 6 characters', 'error');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/api/admin/change-password', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ 
+                            username: document.getElementById('adminUsername').value,
+                            newPassword 
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        showMessage('Password changed successfully! Redirecting...', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'admin-dashboard.html';
+                        }, 1500);
+                    } else {
+                        showMessage(data.message || 'Password change failed', 'error');
+                    }
+                } catch (error) {
+                    showMessage('Network error. Please try again.', 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - Skill Code</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container-fluid">
+    <!-- Header -->
+    <div class="dashboard-header fade-in">
+      <div>
+        <h1 class="dashboard-title">Admin Dashboard</h1>
+        <p class="dashboard-subtitle">Manage and monitor the Skill Code platform</p>
+      </div>
+      <div class="user-info">
+        <p class="welcome-text">Welcome, <span id="adminUsername">Administrator</span>!</p>
+        <div class="admin-badge">ADMIN</div>
+        <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="message success" style="display: none;">
+      Welcome to the admin dashboard! You have full administrative access.
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div class="grid grid-4 mb-5">
+      <div class="feature-card slide-in">
+        <div class="feature-icon">👥</div>
+        <h3 class="feature-title">User Management</h3>
+        <p class="feature-description">Manage student accounts, view user statistics, and handle user-related operations.</p>
+        <div class="feature-action">
+          <button class="btn btn-primary" onclick="showFeatureAlert('User Management')">Manage Users</button>
+        </div>
+      </div>
+
+      <div class="feature-card slide-in">
+        <div class="feature-icon">📊</div>
+        <h3 class="feature-title">Analytics</h3>
+        <p class="feature-description">View platform analytics, user engagement metrics, and performance data.</p>
+        <div class="feature-action">
+          <button class="btn btn-secondary" onclick="showFeatureAlert('Analytics')">View Analytics</button>
+        </div>
+      </div>
+
+      <div class="feature-card slide-in">
+        <div class="feature-icon">⚙️</div>
+        <h3 class="feature-title">Settings</h3>
+        <p class="feature-description">Configure platform settings, manage system preferences, and update configurations.</p>
+        <div class="feature-action">
+          <button class="btn btn-secondary" onclick="showFeatureAlert('Settings')">Configure</button>
+        </div>
+      </div>
+
+      <div class="feature-card slide-in">
+        <div class="feature-icon">🔒</div>
+        <h3 class="feature-title">Security</h3>
+        <p class="feature-description">Monitor security logs, manage access controls, and review security settings.</p>
+        <div class="feature-action">
+          <button class="btn btn-secondary" onclick="showFeatureAlert('Security')">Security Panel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-2">
+      <!-- Content Management -->
+      <div class="feature-card slide-in">
+        <div class="feature-icon">📝</div>
+        <h3 class="feature-title">Content Management</h3>
+        <p class="feature-description">Manage course content, create new learning materials, and organize educational resources.</p>
+        <div class="feature-action">
+          <button class="btn btn-primary" onclick="showFeatureAlert('Content Management')">Manage Content</button>
+        </div>
+      </div>
+
+      <!-- Performance Monitoring -->
+      <div class="feature-card slide-in">
+        <div class="feature-icon">📈</div>
+        <h3 class="feature-title">Performance Monitoring</h3>
+        <p class="feature-description">Monitor system performance, track response times, and optimize platform efficiency.</p>
+        <div class="feature-action">
+          <button class="btn btn-secondary" onclick="showFeatureAlert('Performance Monitoring')">Monitor</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Login Link -->
+    <div class="back-to-login">
+      <a href="index.html">← Back to Student Login</a>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Show success message
+      const successMessage = document.getElementById('successMessage');
+      if (successMessage) {
+        successMessage.style.display = 'block';
+        setTimeout(() => {
+          successMessage.style.display = 'none';
+        }, 5000);
+      }
+
+      // Check if admin is logged in (basic check)
+      const urlParams = new URLSearchParams(window.location.search);
+      const username = urlParams.get('username');
+      const role = urlParams.get('role');
+      
+      if (username) {
+        document.getElementById('adminUsername').textContent = username;
+      }
+      
+      if (role !== 'admin') {
+        // Redirect to admin login if not admin
+        window.location.href = 'admin-login.html';
+      }
+    });
+
+    // Admin Functions
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.href = 'admin-login.html';
+      }
+    }
+
+    function showFeatureAlert(feature) {
+      if (feature === 'User Management') {
+        alert('User Management panel is now accessible. You can view and manage all student accounts.');
+      } else {
+        alert(`${feature} feature is coming soon! This will be available in the next update.`);
+      }
+    }
+  </script>
+</body>
+</html>
